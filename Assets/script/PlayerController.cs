@@ -38,6 +38,13 @@ public class PlayerController : MonoBehaviour
     public string runAnimation = "PLRight";
     public string jumpAnimation = "PLJump";
 
+    [Header("Shooting Settings")]
+    public GameObject bulletPrefab;
+    public Transform firePoint;
+    public float bulletSpeed = 10f;
+    public float fireRate = 0.5f;
+    public string bulletTag = "Bullet";
+
     private Rigidbody2D rb;
     private Animator animator;
     private SpriteRenderer spriteRenderer;
@@ -48,6 +55,8 @@ public class PlayerController : MonoBehaviour
     private bool isJumping;
     private bool isDead = false;
     private string currentAnimation;
+    private float nextFireTime = 0f;
+    private bool facingRight = true; // Добавили переменную для отслеживания направления
 
     // Для отслеживания состояний триггеров
     private Dictionary<Collider2D, bool> triggerStates = new Dictionary<Collider2D, bool>();
@@ -87,6 +96,9 @@ public class PlayerController : MonoBehaviour
         {
             animator.Play(currentAnimation);
         }
+
+        // Изначально игрок смотрит вправо
+        facingRight = true;
     }
 
     void SetupFadeImage()
@@ -118,6 +130,13 @@ public class PlayerController : MonoBehaviour
             isJumping = true;
         }
 
+        // Обработка стрельбы
+        if (Input.GetMouseButtonDown(0) && Time.time >= nextFireTime)
+        {
+            Shoot();
+            nextFireTime = Time.time + fireRate;
+        }
+
         UpdateAnimations();
         UpdateCameraPosition();
     }
@@ -133,6 +152,43 @@ public class PlayerController : MonoBehaviour
             rb.AddForce(Vector2.up * jumpForce, ForceMode2D.Impulse);
             isJumping = false;
         }
+    }
+
+    // Метод стрельбы
+    void Shoot()
+    {
+        if (bulletPrefab == null || firePoint == null)
+        {
+            Debug.LogWarning("BulletPrefab или FirePoint не назначены!");
+            return;
+        }
+
+        // Создаем пулю
+        GameObject bullet = Instantiate(bulletPrefab, firePoint.position, Quaternion.identity);
+
+        // Назначаем тег пуле
+        bullet.tag = bulletTag;
+
+        // Получаем компонент Rigidbody2D пули
+        Rigidbody2D rbBullet = bullet.GetComponent<Rigidbody2D>();
+        if (rbBullet != null)
+        {
+            // Определяем направление выстрела (в сторону, куда смотрит игрок)
+            float direction = facingRight ? 1f : -1f;
+            rbBullet.linearVelocity = new Vector2(direction * bulletSpeed, 0f);
+
+            // Если нужно, можно также развернуть спрайт пули
+            SpriteRenderer bulletSprite = bullet.GetComponent<SpriteRenderer>();
+            if (bulletSprite != null && !facingRight)
+            {
+                bulletSprite.flipX = true;
+            }
+        }
+
+        // Автоматически уничтожаем пулю через 3 секунды
+        Destroy(bullet, 3f);
+
+        Debug.Log("Выстрел! Направление: " + (facingRight ? "вправо" : "влево"));
     }
 
     void InitializeCameraSystem()
@@ -227,13 +283,19 @@ public class PlayerController : MonoBehaviour
             currentAnimation = newAnimation;
         }
 
-        // Отзеркаливание спрайта при движении влево
+        // Обновляем направление взгляда игрока
         if (spriteRenderer != null)
         {
             if (moveInput > 0)
+            {
                 spriteRenderer.flipX = false;
+                facingRight = true;
+            }
             else if (moveInput < 0)
+            {
                 spriteRenderer.flipX = true;
+                facingRight = false;
+            }
         }
     }
 
