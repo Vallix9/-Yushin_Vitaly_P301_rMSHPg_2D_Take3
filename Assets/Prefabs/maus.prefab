@@ -207,4 +207,5 @@ MonoBehaviour:
   walkAnimationName: Walk
   flipAnimationOnTurn: 1
   playerTag: Player
+  bulletTag: Bullet
   killForceThreshold: 3

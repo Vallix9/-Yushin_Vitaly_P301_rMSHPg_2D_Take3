@@ -21,6 +21,10 @@ public class PlayerController : MonoBehaviour
     public float checkRadius = 0.2f;
     public string groundTag = "Ground";
 
+    [Header("Health Settings")]
+    public int maxHealth = 100;
+    public int bossBulletDamage = 10;
+
     [Header("Camera Settings")]
     public Camera playerCamera;
     public Transform defaultCameraTarget;
@@ -56,7 +60,8 @@ public class PlayerController : MonoBehaviour
     private bool isDead = false;
     private string currentAnimation;
     private float nextFireTime = 0f;
-    private bool facingRight = true; // Добавили переменную для отслеживания направления
+    private bool facingRight = true;
+    private int currentHealth;
 
     // Для отслеживания состояний триггеров
     private Dictionary<Collider2D, bool> triggerStates = new Dictionary<Collider2D, bool>();
@@ -99,6 +104,9 @@ public class PlayerController : MonoBehaviour
 
         // Изначально игрок смотрит вправо
         facingRight = true;
+
+        // Устанавливаем начальное здоровье
+        currentHealth = maxHealth;
     }
 
     void SetupFadeImage()
@@ -189,6 +197,34 @@ public class PlayerController : MonoBehaviour
         Destroy(bullet, 3f);
 
         Debug.Log("Выстрел! Направление: " + (facingRight ? "вправо" : "влево"));
+    }
+
+    // Метод для получения урона
+    public void TakeDamage(int damage)
+    {
+        if (isDead) return;
+
+        currentHealth -= damage;
+        StartCoroutine(DamageEffect());
+
+        Debug.Log($"Игрок получил урон: {damage}. Осталось здоровья: {currentHealth}");
+
+        if (currentHealth <= 0)
+        {
+            StartCoroutine(DieWithFade());
+        }
+    }
+
+    IEnumerator DamageEffect()
+    {
+        // Мигание спрайтом при получении урона
+        if (spriteRenderer != null)
+        {
+            Color originalColor = spriteRenderer.color;
+            spriteRenderer.color = Color.red;
+            yield return new WaitForSeconds(0.2f);
+            spriteRenderer.color = originalColor;
+        }
     }
 
     void InitializeCameraSystem()
@@ -320,6 +356,14 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
+        // Добавляем проверку на пулю босса
+        if (other.CompareTag("BossBullet"))
+        {
+            TakeDamage(bossBulletDamage);
+            Destroy(other.gameObject); // Уничтожаем пулю
+            return;
+        }
+
         if (cameraTriggers == null) return;
 
         for (int i = 0; i < cameraTriggers.Length; i++)
@@ -442,6 +486,12 @@ public class PlayerController : MonoBehaviour
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
 #endif
+    }
+
+    // Метод для проверки, жив ли игрок (для BossController)
+    public bool IsDead()
+    {
+        return isDead;
     }
 
     void OnDrawGizmosSelected()

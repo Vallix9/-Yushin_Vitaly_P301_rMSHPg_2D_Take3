@@ -359,7 +359,7 @@ GameObject:
   - component: {fileID: 184487502}
   m_Layer: 0
   m_Name: next
-  m_TagString: Untagged
+  m_TagString: tp
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -6866,6 +6866,10 @@ PrefabInstance:
       propertyPath: fadeImage
       value: 
       objectReference: {fileID: 854132669}
+    - target: {fileID: 3096463126597989036, guid: ceb601f9989078149b562f7f2c04fb8f, type: 3}
+      propertyPath: maxHealth
+      value: 30
+      objectReference: {fileID: 0}
     - target: {fileID: 3096463126597989036, guid: ceb601f9989078149b562f7f2c04fb8f, type: 3}
       propertyPath: playerCamera
       value: 
