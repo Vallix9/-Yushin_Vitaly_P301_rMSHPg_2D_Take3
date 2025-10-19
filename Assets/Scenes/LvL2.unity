@@ -7609,7 +7609,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   playerTag: Player
-  sceneToLoad: 2
+  sceneToLoad: 3
   transitionDelay: 1
 --- !u!1 &1488532822
 GameObject:

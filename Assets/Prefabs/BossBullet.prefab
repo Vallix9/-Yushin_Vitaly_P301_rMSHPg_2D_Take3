@@ -177,3 +177,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   damage: 10
   playerTag: Player
+  bossTag: Boss

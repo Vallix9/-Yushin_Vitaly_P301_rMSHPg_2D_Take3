@@ -520,7 +520,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   playerTag: Player
-  sceneToLoad: 1
+  sceneToLoad: 2
   transitionDelay: 1
 --- !u!1 &206397786
 GameObject:
@@ -716,7 +716,7 @@ GameObject:
   - component: {fileID: 299155127}
   m_Layer: 0
   m_Name: maus (1)
-  m_TagString: Untagged
+  m_TagString: maus
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0

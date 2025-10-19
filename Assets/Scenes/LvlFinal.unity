@@ -972,6 +972,7 @@ GameObject:
   - component: {fileID: 616796805}
   - component: {fileID: 616796804}
   - component: {fileID: 616796807}
+  - component: {fileID: 616796808}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -1097,6 +1098,18 @@ MonoBehaviour:
     m_MipBias: 0
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
+--- !u!114 &616796808
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 616796803}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd159cf62c34f7f40818203f952cde7d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &631841415 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8880461331484576155, guid: 67499f0f6910f534f87af6692f8fe6a4, type: 3}
@@ -1346,7 +1359,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 763004155}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 616796808}
+        m_TargetAssemblyTypeName: SceneMenu, Assembly-CSharp
+        m_MethodName: Menu
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &763004155
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2678,6 +2703,17 @@ RectTransform:
   m_AnchoredPosition: {x: -0.000056694, y: 0.000045776}
   m_SizeDelta: {x: 1297, y: 627}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &915735301 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3096463126597989036, guid: ceb601f9989078149b562f7f2c04fb8f, type: 3}
+  m_PrefabInstance: {fileID: 811708452}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 907058e553747c04cbfcd9c162dac59d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1001 &1020360383
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2693,6 +2729,26 @@ PrefabInstance:
     - target: {fileID: 4194436024891061099, guid: 67499f0f6910f534f87af6692f8fe6a4, type: 3}
       propertyPath: m_Name
       value: UI
+      objectReference: {fileID: 0}
+    - target: {fileID: 5679223024442701409, guid: 67499f0f6910f534f87af6692f8fe6a4, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5679223024442701409, guid: 67499f0f6910f534f87af6692f8fe6a4, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 915735301}
+    - target: {fileID: 5679223024442701409, guid: 67499f0f6910f534f87af6692f8fe6a4, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: RestartScene
+      objectReference: {fileID: 0}
+    - target: {fileID: 5679223024442701409, guid: 67499f0f6910f534f87af6692f8fe6a4, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: PlayerController, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 5679223024442701409, guid: 67499f0f6910f534f87af6692f8fe6a4, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
       objectReference: {fileID: 0}
     - target: {fileID: 5820722068545246235, guid: 67499f0f6910f534f87af6692f8fe6a4, type: 3}
       propertyPath: m_LocalPosition.x
@@ -2739,10 +2795,10 @@ PrefabInstance:
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 8051644670118996875, guid: 67499f0f6910f534f87af6692f8fe6a4, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 850243496}
+      addedObject: {fileID: 869141583}
     - targetCorrespondingSourceObject: {fileID: 8051644670118996875, guid: 67499f0f6910f534f87af6692f8fe6a4, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 869141583}
+      addedObject: {fileID: 850243496}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 67499f0f6910f534f87af6692f8fe6a4, type: 3}
 --- !u!1 &1113678550
@@ -2912,20 +2968,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 6613833660586640915, guid: 64584582b5eff874b904f6180bc76f5a, type: 3}
   m_PrefabInstance: {fileID: 9030029309006800009}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1122348446
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1122348441}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a5c418e4ecbd2444ebe0855b89c64c06, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  damage: 10
-  playerTag: Player
 --- !u!1 &1195733200
 GameObject:
   m_ObjectHideFlags: 0
@@ -3946,7 +3988,7 @@ GameObject:
   - component: {fileID: 2104317572}
   m_Layer: 0
   m_Name: boss
-  m_TagString: boss
+  m_TagString: Boss
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -3979,9 +4021,8 @@ MonoBehaviour:
   attackAnimation: Attack
   takeDamageAnimation: TakeDamage
   deathAnimation: Death
-  maxHealth: 20
+  maxHits: 15
   bulletTag: Bullet
-  bulletDamage: 10
   winMenu: {fileID: 850243495}
   fadeImage: {fileID: 869141581}
   fadeDuration: 1
@@ -4204,6 +4245,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1860921809879707600, guid: 64584582b5eff874b904f6180bc76f5a, type: 3}
+      propertyPath: m_Constraints
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4842447678126252866, guid: 64584582b5eff874b904f6180bc76f5a, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -4248,13 +4293,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: BossBullet
       objectReference: {fileID: 0}
+    - target: {fileID: 6613833660586640915, guid: 64584582b5eff874b904f6180bc76f5a, type: 3}
+      propertyPath: m_TagString
+      value: BossBullet
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 6613833660586640915, guid: 64584582b5eff874b904f6180bc76f5a, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1122348446}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 64584582b5eff874b904f6180bc76f5a, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

@@ -266,6 +266,7 @@ MonoBehaviour:
   jumpForce: 6
   checkRadius: 0.2
   groundTag: Grass
+  maxHits: 3
   playerCamera: {fileID: 0}
   defaultCameraTarget: {fileID: 0}
   cameraTriggers:

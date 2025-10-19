@@ -27,9 +27,8 @@ public class BossController : MonoBehaviour
     public string deathAnimation = "Death";
 
     [Header("Health Settings")]
-    public int maxHealth = 100;
+    public int maxHits = 15; // Босс умирает после 15 попаданий
     public string bulletTag = "Bullet";
-    public int bulletDamage = 10;
 
     [Header("Win Settings")]
     public GameObject winMenu;
@@ -42,7 +41,7 @@ public class BossController : MonoBehaviour
     private Vector2 movementDirection;
     private float directionChangeTimer;
     private float shootTimer;
-    private int currentHealth;
+    private int currentHits; // Счетчик попаданий
     private bool isTakingDamage = false;
     private bool isDead = false;
 
@@ -62,6 +61,11 @@ public class BossController : MonoBehaviour
         if (playerObject != null)
         {
             player = playerObject.transform;
+            Debug.Log("Игрок найден для босса");
+        }
+        else
+        {
+            Debug.LogError("Игрок не найден! Убедитесь, что у игрока тег: " + playerTag);
         }
 
         // Инициализируем анимационные параметры
@@ -78,8 +82,8 @@ public class BossController : MonoBehaviour
         directionChangeTimer = changeDirectionInterval;
         shootTimer = timeBetweenBursts;
 
-        // Устанавливаем здоровье
-        currentHealth = maxHealth;
+        // Устанавливаем начальное количество попаданий
+        currentHits = 0;
 
         // Скрываем меню победы при старте
         if (winMenu != null)
@@ -92,6 +96,8 @@ public class BossController : MonoBehaviour
         {
             SetupFadeImage();
         }
+
+        Debug.Log("Босс инициализирован. Максимум попаданий: " + maxHits);
     }
 
     void SetupFadeImage()
@@ -150,7 +156,10 @@ public class BossController : MonoBehaviour
 
     void Move()
     {
-        rb.linearVelocity = movementDirection * moveSpeed;
+        if (rb != null)
+        {
+            rb.linearVelocity = movementDirection * moveSpeed;
+        }
     }
 
     void ChangeDirection()
@@ -211,6 +220,15 @@ public class BossController : MonoBehaviour
         // Создаем пулю
         GameObject bullet = Instantiate(bossBulletPrefab, firePoint.position, Quaternion.identity);
 
+        // Добавляем компонент BossBullet к пуле, если его нет
+        BossBullet bossBullet = bullet.GetComponent<BossBullet>();
+        if (bossBullet == null)
+        {
+            bossBullet = bullet.AddComponent<BossBullet>();
+        }
+        bossBullet.damage = 1;
+        bossBullet.playerTag = "Player";
+
         // Направляем пулю в сторону игрока
         Vector2 directionToPlayer = (player.position - transform.position).normalized;
 
@@ -237,18 +255,23 @@ public class BossController : MonoBehaviour
         animator.SetBool(flyAnimationParam, !isTakingDamage && !isDead);
     }
 
-    // Обработка получения урона
-    public void TakeDamage(int damage)
+    // Обработка получения урона (теперь считаем попадания)
+    public void TakeDamage()
     {
-        if (isTakingDamage || isDead) return;
+        if (isTakingDamage || isDead)
+        {
+            Debug.Log("Босс не может получить урон: isTakingDamage=" + isTakingDamage + ", isDead=" + isDead);
+            return;
+        }
 
-        currentHealth -= damage;
+        currentHits++;
         StartCoroutine(DamageEffect());
 
-        Debug.Log($"Босс получил урон: {damage}. Осталось здоровья: {currentHealth}");
+        Debug.Log($"Босс получил попадание: {currentHits}/{maxHits}");
 
-        if (currentHealth <= 0)
+        if (currentHits >= maxHits)
         {
+            Debug.Log("Босс умирает!");
             Die();
         }
     }
@@ -273,7 +296,10 @@ public class BossController : MonoBehaviour
         }
 
         // Останавливаем движение на короткое время
-        rb.linearVelocity = Vector2.zero;
+        if (rb != null)
+        {
+            rb.linearVelocity = Vector2.zero;
+        }
         yield return new WaitForSeconds(0.5f);
 
         isTakingDamage = false;
@@ -290,7 +316,10 @@ public class BossController : MonoBehaviour
         StopAllCoroutines();
 
         // Отключаем движение и коллайдеры
-        rb.linearVelocity = Vector2.zero;
+        if (rb != null)
+        {
+            rb.linearVelocity = Vector2.zero;
+        }
         Collider2D collider = GetComponent<Collider2D>();
         if (collider != null)
         {
@@ -345,15 +374,6 @@ public class BossController : MonoBehaviour
         }
     }
 
-    // Обработка столкновений с пулями игрока
-    private void OnTriggerEnter2D(Collider2D other)
-    {
-        if (other.CompareTag(bulletTag))
-        {
-            TakeDamage(bulletDamage);
-            Destroy(other.gameObject); // Уничтожаем пулю
-        }
-    }
 
     // Обработка столкновений со стенами
     private void OnCollisionEnter2D(Collision2D collision)
@@ -362,6 +382,17 @@ public class BossController : MonoBehaviour
         {
             ChangeDirection();
         }
+    }
+
+    bool IsPlayerDead()
+    {
+        PlayerController playerController = FindObjectOfType<PlayerController>();
+        bool playerDead = playerController != null && playerController.IsDead();
+        if (playerDead)
+        {
+            Debug.Log("Игрок мертв, босс останавливается");
+        }
+        return playerDead;
     }
 
     // Визуализация в редакторе
@@ -380,11 +411,5 @@ public class BossController : MonoBehaviour
             Gizmos.color = Color.blue;
             Gizmos.DrawRay(transform.position, movementDirection * 2f);
         }
-    }
-
-    bool IsPlayerDead()
-    {
-        PlayerController playerController = FindObjectOfType<PlayerController>();
-        return playerController != null && playerController.IsDead();
     }
 }

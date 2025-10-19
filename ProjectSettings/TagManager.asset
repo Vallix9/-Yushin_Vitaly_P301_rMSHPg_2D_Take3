@@ -9,9 +9,10 @@ TagManager:
   - tp
   - tpCam
   - borders
-  - bullet
   - Bullet
-  - boss
+  - BossBullet
+  - Boss
+  - maus
   layers:
   - Default
   - TransparentFX

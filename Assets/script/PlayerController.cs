@@ -22,8 +22,7 @@ public class PlayerController : MonoBehaviour
     public string groundTag = "Ground";
 
     [Header("Health Settings")]
-    public int maxHealth = 100;
-    public int bossBulletDamage = 10;
+    public int maxHits = 3; // Игрок умирает после 3 попаданий
 
     [Header("Camera Settings")]
     public Camera playerCamera;
@@ -61,7 +60,7 @@ public class PlayerController : MonoBehaviour
     private string currentAnimation;
     private float nextFireTime = 0f;
     private bool facingRight = true;
-    private int currentHealth;
+    private int currentHits; // Текущее количество попаданий
 
     // Для отслеживания состояний триггеров
     private Dictionary<Collider2D, bool> triggerStates = new Dictionary<Collider2D, bool>();
@@ -105,8 +104,10 @@ public class PlayerController : MonoBehaviour
         // Изначально игрок смотрит вправо
         facingRight = true;
 
-        // Устанавливаем начальное здоровье
-        currentHealth = maxHealth;
+        // Сбрасываем количество попаданий
+        currentHits = 0;
+
+        Debug.Log("Игрок инициализирован. Максимум попаданий: " + maxHits);
     }
 
     void SetupFadeImage()
@@ -174,6 +175,15 @@ public class PlayerController : MonoBehaviour
         // Создаем пулю
         GameObject bullet = Instantiate(bulletPrefab, firePoint.position, Quaternion.identity);
 
+        // Добавляем компонент PlayerBullet к пуле
+        PlayerBullet playerBullet = bullet.GetComponent<PlayerBullet>();
+        if (playerBullet == null)
+        {
+            playerBullet = bullet.AddComponent<PlayerBullet>();
+        }
+        playerBullet.damage = 1;
+        playerBullet.bossTag = "Boss"; // Убедитесь, что у босса есть этот тег
+
         // Назначаем тег пуле
         bullet.tag = bulletTag;
 
@@ -193,24 +203,29 @@ public class PlayerController : MonoBehaviour
             }
         }
 
-        // Автоматически уничтожаем пулю через 3 секунды
+        // Автоматически уничтожаем пулю через 3 секунды (на всякий случай)
         Destroy(bullet, 3f);
 
         Debug.Log("Выстрел! Направление: " + (facingRight ? "вправо" : "влево"));
     }
 
-    // Метод для получения урона
+    // Метод для получения урона (теперь считаем попадания)
     public void TakeDamage(int damage)
     {
-        if (isDead) return;
+        if (isDead)
+        {
+            Debug.Log("Игрок уже мертв, не может получить урон");
+            return;
+        }
 
-        currentHealth -= damage;
+        currentHits++;
         StartCoroutine(DamageEffect());
 
-        Debug.Log($"Игрок получил урон: {damage}. Осталось здоровья: {currentHealth}");
+        Debug.Log($"Игрок получил попадание: {currentHits}/{maxHits}");
 
-        if (currentHealth <= 0)
+        if (currentHits >= maxHits)
         {
+            Debug.Log("Игрок умирает!");
             StartCoroutine(DieWithFade());
         }
     }
@@ -350,8 +365,11 @@ public class PlayerController : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (other.CompareTag("kill"))
+        Debug.Log("Игрок столкнулся с: " + other.tag);
+
+        if (other.CompareTag("kill") || other.CompareTag("maus"))
         {
+            Debug.Log("Игрок попал в kill зону или коснулся maus");
             StartCoroutine(DieWithFade());
             return;
         }
@@ -359,7 +377,8 @@ public class PlayerController : MonoBehaviour
         // Добавляем проверку на пулю босса
         if (other.CompareTag("BossBullet"))
         {
-            TakeDamage(bossBulletDamage);
+            Debug.Log("Игрок попал пулей босса");
+            TakeDamage(1); // Каждое попадание = 1 урону
             Destroy(other.gameObject); // Уничтожаем пулю
             return;
         }
@@ -407,8 +426,9 @@ public class PlayerController : MonoBehaviour
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        if (collision.gameObject.CompareTag("kill"))
+        if (collision.gameObject.CompareTag("kill") || collision.gameObject.CompareTag("maus"))
         {
+            Debug.Log("Игрок столкнулся с kill или maus объектом");
             StartCoroutine(DieWithFade());
         }
     }
